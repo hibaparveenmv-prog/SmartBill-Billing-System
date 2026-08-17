@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartBill</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <link rel="stylesheet"
+     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- =======================
+         SIDEBAR
+    ======================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <img src="{% static 'images/log.jpg' %}" alt="Logo">
+
+            <div>
+                <h2>Smart<span>Bill</span></h2>
+                <p>Billing Management</p>
+            </div>
+
+        </div>
+
+
+        <ul>
+
+    <li>
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers/" class="{% if '/customers' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Customers</span>
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/" class="{% if '/products' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-box"></i>
+            <span>Products</span>
+        </a>
+    </li>
+
+    <li>
+        <a href="/invoices/" class="{% if '/invoices' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Invoices</span>
+        </a>
+    </li>
+
+    <li>
+        <a href="/payments/" class="{% if '/payments' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Payments</span>
+        </a>
+    </li>
+
+    <li>
+        <a href="{% url 'reports' %}" class="{% if '/reports' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Reports</span>
+        </a>
+    </li>
+
+</ul>
+    </aside>
+
+    <!-- =======================
+         MAIN CONTENT
+    ======================== -->
+
+    <main class="main">
+
+      <header class="topbar">
+
+    <!-- Left -->
+    <div class="top-left">
+
+        <button class="menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="page-title">
+            <h3>{% block page_title %}Dashboard{% endblock %}</h3>
+
+            <small>
+                 <i class="fa-solid fa-house"></i>
+                 Home /
+                 {% block page_breadcrumb %}Dashboard{% endblock %}
+            </small>
+        </div>
+
+    </div>
+
+    <!-- Center -->
+
+    <div class="search-box">
+    <i class="fa-solid fa-search"></i>
+
+    <input
+        type="text"
+        placeholder="Search invoices, customers, products..."
+        autocomplete="off">
+    </div>
+    <!-- Right -->
+    <div class="top-right">
+
+        <span class="today-date">
+            <i class="fa-solid fa-calendar-days"></i>
+            {% now "l, d F Y" %}
+        </span>
+
+        <a href="{% url 'create_invoice' %}" class="btn btn-primary create-btn">
+            <i class="fa-solid fa-plus"></i>
+            Create Invoice
+        </a>
+        <button class="icon-btn" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notify">{{ notification_count|default:"0" }}</span>
+        </button>
+
+        <button class="icon-btn" title="Dark Mode">
+            <i class="fa-regular fa-moon"></i>
+        </button>
+
+        <button class="icon-btn" title="Settings">
+            <i class="fa-solid fa-gear"></i>
+        </button>
+
+        <div class="dropdown">
+
+            <button class="profile-btn"
+                    data-bs-toggle="dropdown">
+
+                <div class="avatar">
+                    {{ user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ user.username }}</strong>
+                    <small>Administrator</small>
+                </div>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+
+                <li>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa-solid fa-user"></i>
+                        My Profile
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="#">
+                        <i class="fa-solid fa-gear"></i>
+                        Settings
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="{% url 'expenses' %}">
+                        <i class="fa-solid fa-wallet"></i>
+                        Expenses
+                    </a>
+                </li>
+
+                <li><hr class="dropdown-divider"></li>
+
+                <li>
+                    <a class="dropdown-item text-danger"
+                       href="{% url 'logout' %}">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Logout
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</header>
+        <div class="content">
+
+            {% block content %}
+
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Your custom JavaScript -->
+  <script src="{% static 'js/app.js' %}"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</body>
+
+</html>
+

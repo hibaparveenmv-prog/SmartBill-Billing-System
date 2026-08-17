@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Invoice</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    padding:30px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #000;
+    padding:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>INVOICE</h1>
+
+<hr>
+
+<h3>{{ company.company_name }}</h3>
+
+<p>{{ company.address }}</p>
+
+<p>GSTIN: {{ company.gst_number }}</p>
+
+<hr>
+
+<h3>
+Invoice:
+{{ invoice.invoice_number }}
+</h3>
+
+<h3>
+Invoice: {{ invoice.invoice_number }}
+</h3>
+
+<p>
+Invoice Date:
+{{ invoice.invoice_date|date:"d M Y" }}
+</p>
+
+<p>
+Due Date:
+{{ invoice.due_date|date:"d M Y" }}
+</p>
+
+<h3>
+Customer:
+{{ invoice.customer }}
+</h3>
+
+<table>
+
+<tr>
+<th>Item</th>
+<th>Qty</th>
+<th>Price</th>
+<th>Total</th>
+</tr>
+
+{% for item in invoice.items.all %}
+
+<tr>
+
+<td>{{ item.description }}</td>
+
+<td>{{ item.quantity }}</td>
+
+<td>{{ item.price }}</td>
+
+<td>{{ item.get_total }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<h2>
+Grand Total:
+₹{{ invoice.total_amount }}
+</h2>
+
+
+</body>
+
+</html>

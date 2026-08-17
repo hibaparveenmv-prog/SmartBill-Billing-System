@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    {% include "includes/search_bar.html" with placeholder="Search by date..." %}
+
+</div>
+
+<div class="page-header">
+    <h1>Profit & Loss</h1>
+</div>
+
+<form method="GET" class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <label>Start Date</label>
+        <input
+            type="date"
+            name="start_date"
+            class="form-control"
+            value="{{ start_date }}">
+    </div>
+
+    <div class="col-md-4">
+        <label>End Date</label>
+        <input
+            type="date"
+            name="end_date"
+            class="form-control"
+            value="{{ end_date }}">
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+
+        <button class="btn btn-primary me-2">
+            Filter
+        </button>
+
+        <a href="{% url 'profit_loss' %}"
+           class="btn btn-secondary">
+            Reset
+        </a>
+
+    </div>
+
+</form>
+
+<div class="dashboard-grid mb-4">
+
+    <div class="stat-card">
+        <h6>Total Sales</h6>
+        <h2>₹{{ total_sales|floatformat:2 }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h6>Total Expenses</h6>
+        <h2>₹{{ total_expense|floatformat:2 }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h6>Net Profit</h6>
+        <h2>₹{{ total_profit|floatformat:2 }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h6>Total Expense Records</h6>
+        <h2>{{ records|length }}</h2>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h4>Sales vs Expenses</h4>
+    </div>
+
+    <div class="card-body">
+
+        <canvas id="profitChart"></canvas>
+
+    </div>
+    
+</div>
+
+<div class="card mt-4">
+
+    <div class="card-header">
+        <h4>Expense Breakdown</h4>
+    </div>
+
+    <div class="card-body">
+
+        <canvas id="expensePieChart"></canvas>
+
+    </div>
+
+</div>
+
+<div class="table-section">
+
+<table>
+
+<thead>
+<tr>
+    <th>Date</th>
+    <th>Category</th>
+    <th>Description</th>
+    <th>Amount</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for record in records %}
+
+<tr>
+
+    <td>{{ record.expense_date }}</td>
+
+    <td>{{ record.category }}</td>
+
+    <td>{{ record.notes }}</td>
+
+    <td>₹{{ record.amount }}</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="4" class="text-center">
+No Expense Records Found
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>    
+
+</div>
+
+<div class="card mt-4">
+
+    <div class="card-body">
+
+        <h4>Profit Summary</h4>
+
+        <hr>
+
+        <div class="d-flex justify-content-between">
+            <strong>Total Sales</strong>
+            <strong>₹{{ total_sales }}</strong>
+        </div>
+
+        <div class="d-flex justify-content-between mt-2">
+            <strong>Total Expenses</strong>
+            <strong>₹{{ total_expense }}</strong>
+        </div>
+
+        <hr>
+
+        <div class="d-flex justify-content-between">
+            <h3>Net Profit</h3>
+            <h3 class="text-success">
+                ₹{{ total_profit }}
+            </h3>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="table-section mt-4">
+
+    <h3>Monthly Sales</h3>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Sales</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for item in monthly_sales %}
+
+        <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td>₹{{ item.total }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="2">No Sales</td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="table-section mt-4">
+
+    <h3>Monthly Expenses</h3>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Expense</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for item in monthly_expense %}
+
+        <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td>₹{{ item.total }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="2">No Expenses</td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{{ labels|json_script:"labels-data" }}
+{{ sales_data|json_script:"sales-data" }}
+{{ expense_data|json_script:"expense-data" }}
+{{ expense_labels|json_script:"expense-labels" }}
+{{ expense_values|json_script:"expense-values" }}
+
+<script>
+window.addEventListener('load', function(){
+    const ctx = document.getElementById("profitChart");
+    let labels = [];
+    let sales = [];
+    let expenses = [];
+    const labelsEl = document.getElementById('labels-data');
+    const salesEl = document.getElementById('sales-data');
+    const expensesEl = document.getElementById('expense-data');
+    if (labelsEl && labelsEl.textContent) {
+        try { labels = JSON.parse(labelsEl.textContent); } catch(e) { console.error('labels JSON parse error', e); }
+    }
+    if (salesEl && salesEl.textContent) {
+        try { sales = JSON.parse(salesEl.textContent); } catch(e) { console.error('sales JSON parse error', e); }
+    }
+    if (expensesEl && expensesEl.textContent) {
+        try { expenses = JSON.parse(expensesEl.textContent); } catch(e) { console.error('expenses JSON parse error', e); }
+    }
+
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                { label: "Sales", data: sales, backgroundColor: "#4CAF50" },
+                { label: "Expenses", data: expenses, backgroundColor: "#F44336" }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "top" } } }
+    });
+});
+</script>
+
+<script>
+window.addEventListener('load', function(){
+    if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+    const pieCtx = document.getElementById("expensePieChart");
+    const expenseLabelsEl = document.getElementById('expense-labels');
+    const expenseValuesEl = document.getElementById('expense-values');
+    const expenseLabels = expenseLabelsEl && expenseLabelsEl.textContent ? (function(){ try { return JSON.parse(expenseLabelsEl.textContent); } catch(e){console.error('expenseLabels parse error', e); return [];}})() : [];
+    const expenseValues = expenseValuesEl && expenseValuesEl.textContent ? (function(){ try { return JSON.parse(expenseValuesEl.textContent); } catch(e){console.error('expenseValues parse error', e); return [];}})() : [];
+
+    new Chart(pieCtx, {
+        type: "pie",
+        data: { labels: expenseLabels, datasets: [{ data: expenseValues }] },
+        options: { responsive: true }
+    });
+});
+</script>
+
+{% endblock %}

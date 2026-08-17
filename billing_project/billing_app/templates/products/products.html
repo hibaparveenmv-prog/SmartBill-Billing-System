@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>Products</h1>
+        <p>Manage all your products in one place.</p>
+    </div>
+
+    <a href="{% url 'add_product' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i>
+        Add Product
+    </a>
+</div>
+<div class="mb-4">
+    {% include "includes/search_bar.html" with placeholder="Search products..." %}
+</div>
+
+<div class="dashboard-cards">
+
+    <!-- Total Products -->
+    <div class="dashboard-card products">
+        <div class="card-info">
+            <span class="card-title">Total Products</span>
+            <h2>{{ total_products }}</h2>
+            <small>
+                <i class="fa-solid fa-box"></i>
+                Products
+            </small>
+        </div>
+
+        <div class="card-icon orange">
+            <i class="fa-solid fa-box"></i>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="dashboard-card pending">
+        <div class="card-info">
+            <span class="card-title">Low Stock</span>
+            <h2>{{ low_stock }}</h2>
+            <small>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Running Low
+            </small>
+        </div>
+
+        <div class="card-icon yellow">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+    </div>
+
+    <!-- Out of Stock -->
+    <div class="dashboard-card expense">
+        <div class="card-info">
+            <span class="card-title">Out of Stock</span>
+            <h2>{{ out_of_stock }}</h2>
+            <small>
+                <i class="fa-solid fa-circle-xmark"></i>
+                No Inventory
+            </small>
+        </div>
+
+        <div class="card-icon red">
+            <i class="fa-solid fa-ban"></i>
+        </div>
+    </div>
+
+    <!-- Inventory Value -->
+    <div class="dashboard-card revenue">
+        <div class="card-info">
+            <span class="card-title">Inventory Value</span>
+            <h2>₹{{ inventory_value|floatformat:2}}</h2>
+            <small>
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                Total Value
+            </small>
+        </div>
+
+        <div class="card-icon green">
+            <i class="fa-solid fa-wallet"></i>
+        </div>
+    </div>
+
+</div>
+
+<div class="card-section">
+
+    <div class="table-title">
+        <h2>Product Inventory</h2>
+        <span>Total : {{ total_products }}</span>
+    </div>
+
+    <div class="table-responsive">
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Price</th>
+                <th>GST %</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for product in products %}
+
+            <tr>
+                <td>{{ product.id }}</td>
+             <td>
+                    <div class="product-info">
+
+                  <div class="product-icon">
+                      <i class="fa-solid fa-box"></i>
+                   </div>
+
+                   <div>
+                      <h6>{{ product.name }}</h6>
+
+                      <small>{{ product.description|truncatechars:35 }}</small>
+
+                   </div>
+
+                 </div>
+             </td>
+                <td>
+                    <span class="price-tag">
+
+                    ₹{{ product.price }}
+
+                    </span>
+                </td>
+                <td>
+                    <span class="gst-badge">
+                          {{ product.gst_percent }}%
+                    </span>
+                </td>
+                <td>
+                   {% if product.stock == 0 %}
+
+                   <span class="badge bg-danger">
+
+                  {{ product.stock }}
+
+                </span>
+
+                {% elif product.stock <= 5 %}
+
+                <span class="badge bg-warning text-dark">
+
+                {{ product.stock }}
+
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-success">
+
+                {{ product.stock }}
+
+                </span>
+
+                {% endif %} 
+                </td>
+
+                <td>
+                    <a href="{% url 'edit_product' product.id %}"
+                       class="btn btn-sm btn-primary"
+                       title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+
+                    <a href="{% url 'delete_product' product.id %}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Delete this product?')"
+                       title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6" class="text-center">
+                    No Products Found
+                </td>
+            </tr>
+
+       
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+</div>
+
+{% endblock %}

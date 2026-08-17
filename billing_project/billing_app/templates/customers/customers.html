@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+
+<div class="page-header">
+
+    <div>
+        <h1>Customers</h1>
+        <p class="page-subtitle">
+            Manage all your customers in one place.
+        </p>
+    </div>
+
+    <a href="{% url 'add_customer' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i>
+        Add Customer
+    </a>
+
+</div>
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    {% include "includes/search_bar.html" with placeholder="Search customers..." %}
+
+</div>
+
+
+<div class="card-section">
+
+    <div class="table-title">
+
+        <h2>Customer List</h2>
+
+        <span class="table-count">
+            Total : {{ customers|length }}
+        </span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th style="text-align:center;">Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for customer in customers %}
+
+            <tr>
+
+                <td>{{ forloop.counter }}</td>
+
+        <td>
+            <div class="customer-name">
+
+                <div class="customer-avatar">
+                     {{ customer.name|first|upper }}
+                </div>
+
+                <div>
+                  <h6>{{ customer.name }}</h6>
+                  <small>Customer</small>
+                </div>
+            </div>
+        </td>
+
+                <td>{{ customer.email }}</td>
+
+                <td>{{ customer.phone }}</td>
+
+                <td>{{ customer.address }}</td>
+
+                <td>
+
+                <div class="action-buttons">
+
+                    <a href="{% url 'edit_customer' customer.id %}"
+                        class="edit"
+                        title="Edit">
+                         <i class="fas fa-edit"></i>
+                    </a>
+
+                    <a href="{% url 'delete_customer' customer.id %}"
+                         class="delete"
+                         onclick="return confirm('Delete this customer?');"
+                         title="Delete">
+                          <i class="fas fa-trash"></i>
+                    </a>
+               </div>
+
+        </td>  
+            </tr>
+
+            {% empty %}
+
+            <tr>
+
+                <td colspan="6" class="text-center py-5">
+
+                    <i class="fa-solid fa-users fa-3x mb-3 text-muted"></i>
+
+                    <h5>No Customers Found</h5>
+
+                    <p class="text-muted">
+                        Click "Add Customer" to create your first customer.
+                    </p>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
