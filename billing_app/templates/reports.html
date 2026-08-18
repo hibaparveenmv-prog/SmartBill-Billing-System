@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    {% include "includes/search_bar.html" with placeholder="Search reports..." %}
+
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>Reports</h1>
+        <p>Business Analytics & Sales Report</p>
+    </div>
+
+    <a href="{% url 'export_report' %}" class="btn btn-primary">
+        <i class="fas fa-download"></i>
+        Export Report
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="report-summary">
+
+    <div class="stat-card">
+        <h6>Total Revenue</h6>
+        <h2>₹{{ total_revenue|floatformat:2 }}</h2>
+        <p>Total Sales</p>
+    </div>
+
+    <div class="stat-card">
+        <h6>Total Invoices</h6>
+        <h2>{{ invoice_count }}</h2>
+        <p>Generated Invoices</p>
+    </div>
+
+    <div class="stat-card">
+        <h6>Customers</h6>
+        <h2>{{ customer_count }}</h2>
+        <p>Registered Customers</p>
+    </div>
+
+    <div class="stat-card">
+        <h6>Products</h6>
+        <h2>{{ product_count }}</h2>
+        <p>Available Products</p>
+    </div>
+
+</div>
+
+<!-- Charts -->
+<div class="report-charts">
+
+    <div class="chart-card">
+        <h3>Daily Revenue</h3>
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Invoice Status</h3>
+        <canvas id="statusChart"></canvas>
+    </div>
+
+</div>
+<div class="chart-card mt-4">
+
+    <h3>Top Selling Products</h3>
+
+    <canvas id="productChart"></canvas>
+
+</div>
+
+<!-- Top Products -->
+<div class="report-table">
+
+    <h3>Top Selling Products</h3>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Sold</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for product in top_products %}
+
+            <tr>
+                <td>{{ product.product__name }}</td>
+                <td>{{ product.total }}</td>
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="2">No data available.</td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+
+        <h4>Profit vs Expense</h4>
+
+        <canvas id="profitChart"></canvas>
+
+    </div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+window.addEventListener('load', function() {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    const ctx = document.getElementById("salesChart");
+    if (!ctx) return;
+    const salesLabels = JSON.parse('{{ labels |escapejs }}');
+    const salesData = JSON.parse('{{ sales_data|escapejs }}');
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: salesLabels,
+            datasets: [{
+    label: "Revenue",
+    data: salesData,
+
+    borderColor: "#16a34a",
+    backgroundColor: "rgba(22,163,74,.15)",
+
+    borderWidth: 3,
+    fill: true,
+    tension: 0.4,
+
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    borderRadius: 8,
+    pointBackgroundColor: "#16a34a",
+    pointBorderColor: "#ffffff",
+    pointBorderWidth: 2
+
+}]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return "₹" + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+
+<script>
+window.addEventListener('load', function() {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    const statusCtx = document.getElementById("statusChart");
+    if (!statusCtx) return;
+    new Chart(statusCtx, {
+        type: "doughnut",
+        data: {
+            labels: ["Paid", "Partial", "Pending"],
+            datasets: [{
+                data: [
+                    Number('{{ paid_count|default:"0" }}'),
+                    Number('{{ partial_count|default:"0" }}'),
+                    Number('{{ pending_count|default:"0" }}')
+                ],
+                backgroundColor: [
+                    "#22c55e",
+                    "#f59e0b",
+                    "#ef4444"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } }
+        }
+    });
+});
+</script>
+
+<script>
+window.addEventListener('load', function() {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    const productCtx = document.getElementById("productChart");
+    if (!productCtx) return;
+    const productLabels = JSON.parse('{{ product_labels|default:"[]"|escapejs }}');
+    const productSales = JSON.parse('{{ product_sales|default:"[]"|escapejs }}');
+    new Chart(productCtx, {
+        type: "bar",
+        data: {
+            labels: productLabels,
+            datasets: [{
+                label: "Products Sold",
+                data: productSales,
+                backgroundColor:[
+                     "#16a34a",
+                     "#2563eb",
+                     "#f59e0b",
+                     "#ef4444",
+                     "#8b5cf6"
+                ],
+                borderRadius:8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+});
+</script>
+
+<script>
+window.addEventListener("load", function () {
+
+    const profitCtx = document.getElementById("profitChart");
+
+    if (!profitCtx) return;
+
+    new Chart(profitCtx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: JSON.parse('{{ profit_labels|default:"[]"|escapejs }}'),
+
+            datasets: [
+
+                {
+                    label: "Sales",
+                    data: JSON.parse('{{ profit_sales|default:"[]"|escapejs }}'),
+                    backgroundColor: "#22c55e"
+                },
+
+                {
+                    label: "Expense",
+                    data: JSON.parse('{{ profit_expense|default:"[]"|escapejs }}'),
+                    backgroundColor: "#ef4444"
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+
+                legend: {
+                    position: "top"
+                }
+
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+});
+</script>
+
+
+{% endblock %}

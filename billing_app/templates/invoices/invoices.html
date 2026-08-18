@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+{% block content %}
+<!-- Page Header -->
+ 
+<div class="page-header">
+
+    <div>
+        <h1>Invoices</h1>
+        <p>Manage all invoices in one place.</p>
+    </div>
+
+    <a href="/invoice-create/" class="btn btn-primary">
+        <i class="fas fa-plus"></i>
+        Create Invoice
+    </a>
+
+</div>
+
+<!-- Search -->
+<div class="mb-4">
+    {% include "includes/search_bar.html" with placeholder="Search invoices..." %}
+</div>
+
+<!-- Dashboard Cards -->
+<div class="dashboard-cards">
+
+    <!-- Total Invoices -->
+    <div class="dashboard-card products">
+        <div class="card-info">
+            <span class="card-title">Total Invoices</span>
+            <h2>{{ total_invoices }}</h2>
+            <small>
+                <i class="fa-solid fa-file-invoice"></i>
+                Generated
+            </small>
+        </div>
+
+        <div class="card-icon blue">
+            <i class="fas fa-file-invoice"></i>
+        </div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="dashboard-card revenue">
+        <div class="card-info">
+            <span class="card-title">Revenue</span>
+            <h2>₹{{ total_revenue|floatformat:2 }}</h2>
+            <small>
+                <i class="fas fa-indian-rupee-sign"></i>
+                Total Revenue
+            </small>
+        </div>
+
+        <div class="card-icon green">
+            <i class="fas fa-wallet"></i>
+        </div>
+    </div>
+
+    <!-- Paid -->
+    <div class="dashboard-card customers">
+        <div class="card-info">
+            <span class="card-title">Paid</span>
+            <h2>{{ paid_invoices }}</h2>
+            <small>
+                <i class="fas fa-check-circle"></i>
+                Paid Bills
+            </small>
+        </div>
+
+        <div class="card-icon green">
+            <i class="fas fa-check-circle"></i>
+        </div>
+    </div>
+
+    <!-- Pending -->
+    <div class="dashboard-card pending">
+        <div class="card-info">
+            <span class="card-title">Pending</span>
+            <h2>{{ pending_invoices }}</h2>
+            <small>
+                <i class="fas fa-clock"></i>
+                Awaiting Payment
+            </small>
+        </div>
+
+        <div class="card-icon yellow">
+            <i class="fas fa-clock"></i>
+        </div>
+    </div>
+
+</div>
+
+<!-- Invoice Table -->
+<div class="card-section">
+
+    <div class="table-title">
+        <h2>Invoice List</h2>
+        <span>Total : {{ total_invoices }}</span>
+    </div>
+
+    <div class="table-responsive">
+
+<table>
+
+<thead>
+
+<tr>
+    <th>#</th>
+    <th>Invoice</th>
+    <th>Customer</th>
+    <th>Total</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for invoice in invoices %}
+
+<tr>
+    <td>{{ forloop.counter }}</td>
+
+    <td>
+        <div class="invoice-info">
+
+            <div class="invoice-icon bg-primary text-white">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <div>
+                <strong>{{ invoice.invoice_number }}</strong><br>
+                <small>{{ invoice.created_at|date:"d M Y" }}</small>
+            </div>
+
+        </div>
+    </td>
+
+    <td>
+
+        <div class="customer-info">
+
+            <div class="customer-avatar">
+                {{ invoice.customer.name|first|upper }}
+            </div>
+
+            <div>
+                <strong>{{ invoice.customer.name }}</strong>
+            </div>
+
+        </div>
+
+    </td>
+
+    <td>
+
+        <span class="price-tag">
+            ₹{{ invoice.total_amount|floatformat:2|intcomma }}
+        </span>
+
+    </td>
+
+    <td>
+
+        {% if invoice.status == "paid" %}
+            <span class="badge bg-success">
+                Paid
+            </span>
+
+        {% elif invoice.status == "partial" %}
+            <span class="badge bg-warning text-dark">
+                Partial
+            </span>
+
+        {% else %}
+            <span class="badge bg-danger">
+                Pending
+            </span>
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <a href="{% url 'invoice_detail' invoice.id %}"
+           class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-eye"></i>
+        </a>
+
+        <a href="{% url 'print_invoice' invoice.id %}"
+           class="btn btn-success btn-sm">
+            <i class="fa-solid fa-print"></i>
+        </a>
+
+        <a href="{% url 'add_payment' invoice.id %}"
+           class="btn btn-warning btn-sm">
+            <i class="fa-solid fa-money-bill"></i>
+        </a>
+
+
+    </td>
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="5" class="text-center">
+No invoices found
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

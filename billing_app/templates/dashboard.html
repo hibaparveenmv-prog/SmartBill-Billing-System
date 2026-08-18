@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% load currency %}
+
+<div class="page-header">
+
+    <div class="welcome-section">
+
+        <span class="welcome-badge">
+            👋 Welcome Back
+        </span>
+
+        <h1>
+            Good Morning,
+            {{ request.user.first_name|default:request.user.username }}
+        </h1>
+
+        <p>
+            Here's what's happening with your business today.
+        </p>
+
+        <small>
+            <i class="fa-solid fa-calendar-days"></i>
+            {{ today|date:"l, d F Y" }}
+        </small>
+
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{% url 'create_invoice' %}" class="btn btn-success">
+            <i class="fa-solid fa-file-circle-plus"></i>
+            Invoice
+        </a>
+
+        <a href="{% url 'add_customer' %}" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus"></i>
+            Customer
+        </a>
+
+        <a href="{% url 'add_product' %}" class="btn btn-warning">
+            <i class="fa-solid fa-box"></i>
+            Product
+        </a>
+
+        <a href="{% url 'payments' %}" class="btn btn-info">
+            <i class="fa-solid fa-credit-card"></i>
+            Payment
+        </a>
+
+    </div>
+
+</div>
+
+<div class="dashboard-cards">
+
+    <!-- Customers -->
+    <div class="dashboard-card customers">
+        <div class="card-info">
+            <div class="card-header">
+                <span class="card-title">Customers</span>
+
+                <span class="trend up">
+                  +{{ customer_growth}}
+               </span>
+            </div>
+            <h2>{{ customers }}</h2>
+            <small><i class="fa-solid fa-user-plus"></i> Active Customers</small>
+        </div>
+        <div class="card-icon blue">
+            <i class="fa-solid fa-users"></i>
+        </div>
+    </div>
+
+    <!-- Products -->
+    <div class="dashboard-card products">
+        <div class="card-info">
+            <div class="card-header">
+               <span class="card-title">Products</span>
+
+               <span class="trend up">
+                  +{{ product_growth }}
+               </span>
+            </div>
+            <h2>{{ products }}</h2>
+            <small><i class="fa-solid fa-boxes-stacked"></i> Inventory</small>
+        </div>
+        <div class="card-icon orange">
+            <i class="fa-solid fa-box"></i>
+        </div>
+    </div>
+
+    <!-- Invoices -->
+    <div class="dashboard-card invoices">
+        <div class="card-info">
+            <div class="card-header">
+               <span class="card-title">Invoices</span>
+
+               <span class="trend up">
+                  +{{ invoice_growth}}
+               </span>
+            </div>
+            <h2>{{ invoices }}</h2>
+            <small><i class="fa-solid fa-file-circle-check"></i> Generated</small>
+        </div>
+        <div class="card-icon green">
+            <i class="fa-solid fa-file-invoice"></i>
+        </div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="dashboard-card revenue">
+      <div class="card-info">
+        <div class="card-header">
+            <span class="card-title">Revenue</span>
+
+            <span class="trend up">
+                 ▲ {{ revenue_growth }}%
+            </span>
+        </div>
+        <h2>{{ revenue|indian_currency }}</h2>
+        <small>
+            <i class="fa-solid fa-chart-line"></i>
+             Total Earnings
+        </small>
+    </div>
+        <div class="card-icon red">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+    </div>
+
+    <!-- Profit -->
+    <div class="dashboard-card profit">
+        <div class="card-info">
+            <span class="card-title">Profit</span>
+            <h2>{{ profit|indian_currency }}</h2>
+            <small><i class="fa-solid fa-chart-line"></i> Net Profit</small>
+        </div>
+        <div class="card-icon green">
+            <i class="fa-solid fa-wallet"></i>
+        </div>
+    </div>
+
+    <!-- Expenses -->
+    <div class="dashboard-card expense">
+        <div class="card-info">
+            <span class="card-title">Expenses</span>
+            <h2>{{ expense_total|indian_currency }}</h2>
+            <small><i class="fa-solid fa-money-bill-wave"></i> Total Expenses</small>
+        </div>
+        <div class="card-icon red">
+            <i class="fa-solid fa-receipt"></i>
+        </div>
+    </div>
+
+    <!-- Pending -->
+    <div class="dashboard-card pending">
+        <div class="card-info">
+            <div class="card-header">
+               <span class="card-title">Pending</span>
+
+                <span class="trend down">
+                   ▼5%
+           </span>
+            </div>
+            <h2>{{ pending_amount|indian_currency }}</h2>
+            <small><i class="fa-solid fa-clock"></i> Awaiting Payment</small>
+        </div>
+        <div class="card-icon orange">
+            <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+    </div>
+
+    <!-- Today's Sales -->
+    <div class="dashboard-card today">
+        <div class="card-info">
+            <span class="card-title">Today's Sales</span>
+            <h2>{{ today_sales|indian_currency }}</h2>
+            <small><i class="fa-solid fa-calendar-day"></i> Today's Revenue</small>
+        </div>
+        <div class="card-icon blue">
+            <i class="fa-solid fa-coins"></i>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-card">
+    <div class="table-title">
+      <h2>Sales (Last 7 Days)</h2>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="salesChart"></canvas>
+    </div>
+</div>
+
+<div class="row mt-4">
+
+    <div class="col-lg-8">
+
+        <div class="card-section">
+
+            <div class="table-title">
+                <h2>Recent Invoices</h2>
+            </div>
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>#</th>
+                            <th>Invoice No</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+
+                    </thead>
+
+                  <tbody>
+
+                  {% for invoice in recent_invoices %}
+
+                  <tr>
+
+                       <td>{{ forloop.counter }}</td>
+
+                       <td>
+                           <strong>{{ invoice.invoice_number }}</strong>
+                       </td>
+
+                       <td>{{ invoice.customer.name }}</td>
+
+                       <td>{{ invoice.created_at|date:"d M Y" }}</td>
+
+                       <td>
+                          <strong>₹{{ invoice.total_amount }}</strong>
+                       </td>
+
+                       <td>
+
+                           {% if invoice.status == "paid" %}
+
+                              <span class="badge bg-success">
+                                  Paid
+                              </span>
+
+                           {% elif invoice.status == "partial" %}
+
+                              <span class="badge bg-warning text-dark">
+                                   Partial
+                              </span>
+
+                           {% else %}
+
+                               <span class="badge bg-danger">
+                                   Pending
+                               </span>
+ 
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center">
+
+                        <a href="{% url 'invoice_detail' invoice.id %}"
+                           class="btn btn-sm btn-primary">
+
+                           <i class="fa-solid fa-eye"></i>
+                        </a>
+
+                        <a href="{% url 'print_invoice' invoice.id %}"
+                           class="btn btn-sm btn-success">
+
+                           <i class="fa-solid fa-print"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                <td colspan="7" class="text-center">
+
+                 No invoices found.
+
+                </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+                </table>
+
+            </div>
+
+        </div>
+        </div>
+
+    <div class="col-lg-4">
+
+    <!-- Low Stock Products -->
+    <div class="card-section">
+
+        <div class="table-title">
+            <h2>
+                <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+                Low Stock Products
+            </h2>
+        </div>
+
+        {% if low_stock %}
+
+            {% for product in low_stock %}
+
+            <div class="stock-item">
+
+                <div class="stock-info">
+                    <h5>{{ product.name }}</h5>
+                    <small>Stock Available</small>
+                </div>
+
+                <span class="stock-badge">
+                    {{ product.stock }} Left
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-stock">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <h5>Inventory is Healthy</h5>
+
+                <p>No products are running low.</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card-section mt-4">
+
+        <div class="table-title">
+            <h2>
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Recent Payments
+            </h2>
+        </div>
+
+        <div class="payment-item">
+            <strong>Cash</strong>
+            <span>₹1,500</span>
+        </div>
+
+        <div class="payment-item">
+            <strong>UPI</strong>
+            <span>₹800</span>
+        </div>
+
+        <div class="payment-item">
+            <strong>Bank</strong>
+            <span>₹3,200</span>
+        </div>
+
+    </div>
+
+</div>
+
+    </div>
+
+    </div>
+{{ labels|json_script:"chart-labels" }}
+{{ sales_data|json_script:"chart-data" }}
+
+<script>
+window.addEventListener("load", function () {
+
+    const labels = JSON.parse(
+        document.getElementById("chart-labels").textContent
+    );
+
+    const salesData = JSON.parse(
+        document.getElementById("chart-data").textContent
+    );
+
+    const ctx = document.getElementById("salesChart");
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+            label: "Sales",
+            data: salesData,
+            borderColor: "#22c55e",
+            backgroundColor: "rgba(34,197,94,.15)",
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7
+        }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins:{
+               legend:{
+                   display:true
+                }
+            },
+
+            scales:{
+                y:{
+                   beginAtZero:true
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}
