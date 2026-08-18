@@ -9,11 +9,11 @@
     "routes":[
         {
             "src":"/static/(.*)",
-            "dest":"/billing-frontent/build/static/$1"
+            "dest":"/billing-frontend/build/static/$1"
         },
         {
             "src":"/(.*)",
-            "dest":"/billing-frontent/build/index.html"
+            "dest":"/billing-frontend/build/index.html"
         }
     ]
 }
