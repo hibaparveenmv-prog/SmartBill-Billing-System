@@ -1,0 +1,19 @@
+{
+    "builds": [
+        {
+            "src":"billing-frontend/package.json",
+            "use":"@vercel/static-build",
+            "config":{"distDir":"build"}
+        }
+    ],
+    "routes":[
+        {
+            "src":"/static/(.*)",
+            "dest":"/billing-frontent/build/static/$1"
+        },
+        {
+            "src":"/(.*)",
+            "dest":"/billing-frontent/build/index.html"
+        }
+    ]
+}
