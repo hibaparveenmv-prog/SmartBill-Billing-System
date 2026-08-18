@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Add Expense</h1>
+        <p>Record a new business expense</p>
+    </div>
+
+    <a href="{% url 'expenses' %}" class="btn btn-secondary">
+        ← Back to Expenses
+    </a>
+</div>
+
+<div class="form-card">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">
+                Title
+            </label>
+            {{ form.title }}
+
+            {% if form.title.errors %}
+                <div class="error">
+                    {{ form.title.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">
+                Category
+            </label>
+            {{ form.category }}
+
+            {% if form.category.errors %}
+                <div class="error">
+                    {{ form.category.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.amount.id_for_label }}">
+                Amount
+            </label>
+            {{ form.amount }}
+
+            {% if form.amount.errors %}
+                <div class="error">
+                    {{ form.amount.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.expense_date.id_for_label }}">
+                Expense Date
+            </label>
+            {{ form.expense_date }}
+
+            {% if form.expense_date.errors %}
+                <div class="error">
+                    {{ form.expense_date.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}">
+                Notes
+            </label>
+            {{ form.notes }}
+
+            {% if form.notes.errors %}
+                <div class="error">
+                    {{ form.notes.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'expenses' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-success">
+                Save Expense
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+.form-card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    margin-top: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    max-width: 850px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.error {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.alert-danger {
+    background: #ffe5e5;
+    color: #c00;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-success {
+    background: #16a34a;
+    color: white;
+}
+
+.btn-secondary {
+    background: #e5e7eb;
+    color: #333;
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Edit Customer</h1>
+</div>
+
+<div class="card p-4">
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Name</label>
+        <input
+            type="text"
+            name="name"
+            class="form-control"
+            value="{{ customer.name }}"
+            required>
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <input
+            type="email"
+            name="email"
+            class="form-control"
+            value="{{ customer.email }}">
+    </div>
+
+    <div class="mb-3">
+        <label>Phone</label>
+        <input
+            type="text"
+            name="phone"
+            class="form-control"
+            value="{{ customer.phone }}">
+    </div>
+
+    <div class="mb-3">
+        <label>Address</label>
+        <textarea
+            name="address"
+            class="form-control"
+            rows="4">{{ customer.address }}</textarea>
+    </div>
+
+    <button class="btn btn-success">
+        Update Customer
+    </button>
+
+    <a href="{% url 'customers' %}" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+</div>
+
+{% endblock %}

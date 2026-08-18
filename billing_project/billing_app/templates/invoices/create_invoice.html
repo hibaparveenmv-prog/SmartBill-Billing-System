@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<script>
+function updateRow(select) {
+
+    let row = select.closest("tr");
+
+    let option = select.options[select.selectedIndex];
+
+    row.querySelector(".price").value =
+        option.dataset.price || 0;
+
+    row.querySelector(".gst").value =
+        option.dataset.gst || 0;
+
+    row.querySelector(".stock-value").textContent =
+    option.dataset.stock || 0;
+
+    calculateInvoice();
+}
+function calculateInvoice() {
+
+    let subtotal = 0;
+    let gstTotal = 0;
+
+    document.querySelectorAll("#invoice-items tr").forEach(function(row){
+
+        let qty = parseFloat(row.querySelector(".qty").value) || 0;
+        let stock = parseFloat(row.querySelector(".stock-value").textContent) || 0;
+
+        if (stock <= 0) {
+            alert("This product is out of stock.");
+            row.querySelector(".qty").value = 0;
+            row.querySelector(".total").value = "0.00";
+            return;
+        }
+        else if (qty > stock) {
+            alert("Quantity cannot exceed available stock.");
+            row.querySelector(".qty").value = stock;
+            qty = stock;
+        }
+        let price = parseFloat(row.querySelector(".price").value) || 0;
+        let gst = parseFloat(row.querySelector(".gst").value) || 0;
+
+        let rowSubtotal = qty * price;
+        let gstAmount = rowSubtotal * gst / 100;
+        let rowTotal = rowSubtotal + gstAmount;
+
+        row.querySelector(".total").value = rowTotal.toFixed(2);
+
+        subtotal += rowSubtotal;
+        gstTotal += gstAmount;
+
+    });
+
+    let discount =
+        parseFloat(document.getElementById("discount").value) || 0;
+
+    let grandTotal = Math.max(0, subtotal + gstTotal - discount);
+    document.getElementById("subtotal").textContent =
+        subtotal.toFixed(2);
+
+    document.getElementById("gst_amount").textContent =
+        gstTotal.toFixed(2);
+
+    document.getElementById("grand_total").textContent =
+        grandTotal.toFixed(2);
+}
+
+</script>
+
+<div class="page-header">
+    <h1>Create Invoice</h1>
+
+
+<a href="{% url 'invoices' %}" class="btn btn-secondary">
+    Back to Invoices
+</a>
+
+
+</div>
+
+<div class="invoice-container">
+
+<form method="post">
+
+    {% csrf_token %}
+
+    <!-- Customer Information -->
+
+<div class="card-section">
+
+     <h3>Customer Details</h3>
+
+ <div class="form-grid">
+
+    <div class="form-group">
+        <label>Customer</label>
+
+        <select name="customer" class="form-control" required>
+            <option value="">Select Customer</option>
+
+            {% for customer in customers %}
+            <option value="{{ customer.id }}">
+                {{ customer.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Invoice Date</label>
+        <input
+            type="date"
+            name="invoice_date"
+            class="form-control"
+            required
+            value="{{ today|date:'Y-m-d' }}">
+    </div>
+
+    <div class="form-group">
+        <label>Due Date</label>
+        <input
+            type="date"
+            name="due_date"
+            class="form-control"
+            required
+            value="{{today|date:'Y-m-d'}}">
+    </div>
+
+</div>
+</div>
+    <!-- Product Table -->
+
+    <div class="card-section">
+
+        <h3>Invoice Items</h3>
+
+        <table class="invoice-table">
+
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th width="120">Qty</th>
+                    <th width="150">Price</th>
+                    <th width="120">GST %</th>
+                    <th width="180">Total</th>
+                    <th width="80">Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="invoice-items">
+              
+                <tr class="invoice-row">
+    <td>
+        <select name="product[]" class="form-select product" onchange="updateRow(this)">
+            {% for product in products %}
+                <option
+                    value="{{ product.id }}"
+                    data-price="{{ product.price }}"
+                    data-gst="{{ product.gst_percent }}"
+                    data-stock="{{ product.stock }}">
+                    {{ product.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <small class="stock-text text-danger">
+          Stock:
+          <span class="stock-value"></span>
+        </small>
+    </td>
+
+    <td>
+        <input type="number"
+               name="qty[]"
+               class="form-control qty"
+               value="1"
+               min="1"
+               oninput="calculateInvoice()">
+    </td>
+
+    <td>
+        <input type="number"
+               name="price[]"
+               class="form-control price"
+               step="0.01"
+               oninput="calculateInvoice()">
+    </td>
+
+    <td>
+        <input type="number"
+               name="gst[]"
+               class="form-control gst"
+               step="0.01"
+               oninput="calculateInvoice()">
+    </td>
+
+    <td>
+        <input type="text"
+               class="form-control total"
+               readonly>
+    </td>
+    <td>
+      <button type="button"
+            class="btn btn-danger btn-sm"
+            onclick="removeRow(this)">
+         Remove
+      </button>
+    </td>
+</tr>
+
+            </tbody>
+
+        </table>
+
+    <button type="button"
+           class="btn btn-primary mt-3"
+           onclick="addRow()">
+       + Add Product
+    </button>
+</div>
+
+
+    <!-- Summary -->
+
+    <div class="card-section">
+
+        <h3>Invoice Summary</h3>
+
+<div class="summary-box">
+
+       <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>₹<span id="subtotal">0.00</span></strong>
+        </div>
+
+    <div class="summary-row">
+        <span>GST</span>
+        <strong>₹<span id="gst_amount">0.00</span></strong>
+    </div>
+    <div class="summary-row">
+    <span>Discount</span>
+
+    <strong>
+        ₹
+        <input
+            type="number"
+            id="discount"
+            name="discount"
+            value="0"
+            min="0"
+            step="0.01"
+            style="width:90px;text-align:right;"
+            oninput="calculateInvoice()">
+    </strong>
+</div>
+
+ <div class="summary-row grand-total">
+        <span>Grand Total</span>
+        <strong>₹<span id="grand_total">0.00</span></strong>
+ </div>
+</div>
+</div>
+    <div class="card-section">
+
+    <h3>Additional Information</h3>
+
+    <div class="form-group">
+        <label>Notes</label>
+
+        <textarea
+            name="notes"
+            class="form-control"
+            rows="4"
+            placeholder="Thank you for your business.">
+        </textarea>
+    </div>
+
+    <br>
+
+    <div class="form-group">
+        <label>Terms & Conditions</label>
+
+        <textarea
+            name="terms"
+            class="form-control"
+            rows="4"
+            placeholder="Goods once sold will not be taken back.">
+        </textarea>
+    </div>
+
+</div>
+
+    <div class="action-buttons">
+
+        <button type="submit" class="btn btn-success">
+            Save Invoice
+        </button>
+
+        <button type="reset" class="btn btn-danger">
+            Cancel
+        </button>
+
+    </div>
+
+</form>
+
+
+</div>
+
+<script>
+ window.onload = function() {
+    
+    document.querySelectorAll(".product").forEach(function(select) {
+        updateRow(select);
+    });
+    calculateInvoice();
+};
+
+function addRow() {
+
+    let tbody = document.getElementById("invoice-items");
+
+    let row = tbody.rows[0].cloneNode(true);
+
+    row.querySelector(".product").selectedIndex = 0;
+    row.querySelector(".qty").value = 1;
+    row.querySelector(".total").value = "";
+    row.querySelector(".stock-value").textContent = "";
+    tbody.appendChild(row);
+
+    updateRow(row.querySelector(".product"));
+}
+
+function removeRow(button) {
+
+    let tbody = document.getElementById("invoice-items");
+
+    if (tbody.rows.length > 1) {
+        button.closest("tr").remove();
+        calculateInvoice();
+    } else {
+        alert("At least one product is required.");
+    }
+}
+
+</script>
+
+
+
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ invoice.invoice_number }}</h1>
+
+<div class="card">
+
+<p>
+Customer:
+{{ invoice.customer }}
+</p>
+
+<p>
+Invoice Date:
+{{ invoice.invoice_date|date:"d M Y" }}
+</p>
+
+<p>
+Due Date:
+{{ invoice.due_date|date:"d M Y" }}
+</p>
+
+<p>
+Status:
+{{ invoice.status }}
+</p>
+
+<p>
+Total:
+₹{{ invoice.total_amount }}
+</p>
+
+<p>
+Amount Paid:
+₹{{ invoice.paid_amount|floatformat:2 }}
+</p>
+
+<p>
+Balance:
+₹{{ invoice.balance|floatformat:2 }}
+</p>
+
+
+</div>
+
+<a href="{% url 'add_payment' invoice.id %}" class="btn btn-success">
+    <i class="fa-solid fa-money-bill-wave"></i>
+    Receive Payment
+</a>
+
+<div class="table-section">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Product</th>
+<th>Qty</th>
+<th>Price</th>
+<th>Total</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in invoice.items.all %}
+
+<tr>
+
+<td>{{ item.product.name }}</td>
+
+<td>{{ item.quantity }}</td>
+
+<td>{{ item.price|floatformat:2 }}</td>
+
+<td>{{ item.get_total|floatformat:2 }}</td>
+
+</tr>{% empty %}
+
+<tr>
+    <td colspan="4" class="text-center">
+        No items found
+    </td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}
